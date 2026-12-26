@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PLANTMED Studio — Light Botanical AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Plus Jakarta Sans','Noto Sans Kannada',sans-serif;background:#F3F7F2;color:#0F2417}
+    .wrap{max-width:1120px;margin:auto;padding:24px 18px 60px}
+    .topbar{background:#fff;border:1px solid #D3E3D0;border-radius:18px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:0 6px 20px rgba(15,36,23,.05)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#14532D,#22C55E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .brand h1{font-size:18px;margin:0;font-weight:800}.brand p{margin:0;color:#4C6555;font-size:12px}
+    .lang-group{display:flex;gap:8px}
+    .card{background:#fff;border:1px solid #D3E3D0;border-radius:18px;padding:22px;margin-top:18px;box-shadow:0 6px 24px rgba(15,36,23,.05)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    button,.upload{border:0;border-radius:11px;padding:10px 16px;font-weight:700;cursor:pointer;background:#14532D;color:#fff;font-family:inherit;font-size:14px}
+    .secondary{background:#EAF3EA;color:#14532D;border:1px solid #B7D8B2}
+    .danger{background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5}
+    input[type=file]{display:none}
+    .preview{width:100%;max-height:380px;object-fit:contain;border-radius:14px;background:#EAF3EA;display:none}
+    .camera{display:none;margin-top:12px}.camera video{width:100%;border-radius:14px;background:#111;max-height:380px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+    .item{background:#F3F7F2;border:1px solid #DCEAD9;border-radius:14px;padding:16px}
+    .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#4C6555;font-weight:800}
+    .value{margin-top:6px;line-height:1.6;font-size:14.5px}
+    .bar{height:11px;background:#DCEAD9;border-radius:99px;overflow:hidden;margin:10px 0 8px}
+    .fill{height:100%;background:#16A34A;width:0;transition:width .35s ease}
+    .top3 div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #DCEAD9}
+    .muted{color:#4C6555;font-weight:600}.error{color:#B91C1C;font-weight:700;margin-top:12px}.spinner{display:none;margin-top:12px;color:#14532D;font-weight:700}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🌿</div>
+      <div>
+        <h1>PLANTMED Studio</h1>
+        <p>Light Botanical AI • InceptionV3 • English & ಕನ್ನಡ</p>
+      </div>
+    </div>
+    <div class="lang-group">
+      <button type="button" id="btnEn" onclick="setLang('en')">English</button>
+      <button type="button" id="btnKn" class="secondary" onclick="setLang('kn')">ಕನ್ನಡ</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="actions">
+      <label class="upload" for="fileInput" id="lblUpload">📁 Choose Image</label>
+      <button type="button" id="cameraBtn" class="secondary">📷 Start Camera</button>
+      <button type="button" id="captureBtn" class="secondary" style="display:none">📸 Capture & Predict</button>
+    </div>
+    <input id="fileInput" type="file" accept="image/*">
+    <div class="camera" id="cameraBox"><video id="video" autoplay playsinline></video></div>
+    <img id="preview" class="preview" alt="Selected plant">
+    <div id="loading" class="spinner">Analyzing plant image…</div>
+    <div id="error" class="error"></div>
+  </section>
+
+  <section class="card result" id="result" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2 id="plantName" style="margin:0 0 4px"></h2>
+        <div class="muted" id="confidence"></div>
+      </div>
+      <button type="button" class="secondary" id="toggleLangBtn" onclick="toggleLang()">🌐 ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ (Kannada)</button>
+    </div>
+    <div class="bar"><div class="fill" id="confFill"></div></div>
+
+    <div class="grid">
+      <div class="item"><div class="label" id="lKannada">Kannada Name</div><div class="value" id="kannada"></div></div>
+      <div class="item"><div class="label" id="lParts">Parts Used</div><div class="value" id="parts"></div></div>
+      <div class="item"><div class="label" id="lUses">Medicinal Uses</div><div class="value" id="uses"></div></div>
+      <div class="item"><div class="label" id="lArea">Grown Area</div><div class="value" id="area"></div></div>
+    </div>
+    <div class="item" style="margin-top:14px">
+      <div class="label" id="lPrep">Preparation Method</div>
+      <div class="value" id="prep"></div>
+    </div>
+    <div class="item" style="margin-top:14px">
+      <div class="label" id="lTop3">Top 3 Predictions</div>
+      <div class="top3" id="top3"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const input = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const cameraBtn = document.getElementById('cameraBtn');
+const captureBtn = document.getElementById('captureBtn');
+const cameraBox = document.getElementById('cameraBox');
+const video = document.getElementById('video');
+const loading = document.getElementById('loading');
+const error = document.getElementById('error');
+const result = document.getElementById('result');
+const confFill = document.getElementById('confFill');
+let stream = null;
+let currentLang = 'en';
+let lastData = null;
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btnEn').className = lang === 'en' ? '' : 'secondary';
+  document.getElementById('btnKn').className = lang === 'kn' ? '' : 'secondary';
+  document.getElementById('lblUpload').textContent = lang === 'kn' ? '📁 ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ' : '📁 Choose Image';
+  document.getElementById('toggleLangBtn').textContent = lang === 'kn' ? '🌐 View in English' : '🌐 ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ (Kannada)';
+  if (lastData) renderResult(lastData);
+}
+
+function toggleLang() { setLang(currentLang === 'en' ? 'kn' : 'en'); }
+
+function renderResult(d) {
+  const kn = currentLang === 'kn';
+  document.getElementById('plantName').textContent = '🌿 ' + d.plant_name;
+  document.getElementById('confidence').textContent = (kn ? 'ವಿಶ್ವಾಸಾರ್ಹತೆ: ' : 'Confidence: ') + d.confidence + '%';
+  confFill.style.width = `${Math.min(Math.max(d.confidence, 2), 100)}%`;
+  confFill.style.background = d.confidence >= 85 ? '#16A34A' : d.confidence >= 60 ? '#D97706' : '#DC2626';
+
+  document.getElementById('lKannada').textContent = kn ? 'ಕನ್ನಡ ಹೆಸರು' : 'Kannada Name';
+  document.getElementById('lParts').textContent = kn ? 'ಬಳಸುವ ಭಾಗಗಳು' : 'Parts Used';
+  document.getElementById('lUses').textContent = kn ? 'ಔಷಧೀಯ ಉಪಯೋಗಗಳು' : 'Medicinal Uses';
+  document.getElementById('lArea').textContent = kn ? 'ಬೆಳೆಯುವ ಪ್ರದೇಶ' : 'Grown Area';
+  document.getElementById('lPrep').textContent = kn ? 'ತಯಾರಿಕಾ ವಿಧಾನ (ಕನ್ನಡ)' : 'Preparation Method (English)';
+  document.getElementById('lTop3').textContent = kn ? 'ಅಗ್ರ 3 ಮುನ್ಸೂಚನೆಗಳು' : 'Top 3 Predictions';
+
+  document.getElementById('kannada').textContent = d.kannada_name;
+  document.getElementById('parts').textContent = kn ? d.parts_used_kn : d.parts_used;
+  document.getElementById('uses').textContent = kn ? d.uses_kn : d.uses;
+  document.getElementById('area').textContent = kn ? d.grown_area_kn : d.grown_area;
+  document.getElementById('prep').textContent = kn ? d.preparation_kn : d.preparation_en;
+  document.getElementById('top3').innerHTML = d.top3
+    .map(x => `<div><span>${x.name}</span><strong>${x.confidence}%</strong></div>`)
+    .join('');
+}
+
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  video.srcObject = null;
+  cameraBox.style.display = 'none';
+  captureBtn.style.display = 'none';
+  cameraBtn.textContent = '📷 Start Camera';
+  cameraBtn.className = 'secondary';
+}
+
+function showPreview(blob) { preview.src = URL.createObjectURL(blob); preview.style.display = 'block'; }
+
+async function predict(blob) {
+  error.textContent = ''; loading.style.display = 'block'; result.style.display = 'none';
+  const fd = new FormData(); fd.append('file', blob, 'plant.jpg');
+  try {
+    const r = await fetch('/predict', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Prediction failed');
+    lastData = d;
+    renderResult(d);
+    result.style.display = 'block';
+  } catch (e) { error.textContent = e.message; }
+  finally { loading.style.display = 'none'; }
+}
+
+input.onchange = () => { if (input.files[0]) { stopCamera(); showPreview(input.files[0]); predict(input.files[0]); } };
+cameraBtn.onclick = async () => {
+  if (stream) { stopCamera(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = stream; cameraBox.style.display = 'block'; captureBtn.style.display = 'inline-block';
+    cameraBtn.textContent = '⏹ Stop Camera'; cameraBtn.className = 'danger';
+  } catch (e) { error.textContent = 'Camera access denied or unavailable.'; }
+};
+captureBtn.onclick = () => {
+  const c = document.createElement('canvas'); c.width = video.videoWidth || 640; c.height = video.videoHeight || 480;
+  c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+  c.toBlob(b => { stopCamera(); showPreview(b); predict(b); }, 'image/jpeg', 0.9);
+};
+window.addEventListener('beforeunload', stopCamera);
+</script>
+</body>
+</html>
